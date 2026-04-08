@@ -1,0 +1,10 @@
+# ──────────────────────────────────────────────
+# MCP Project — Python dependencies
+# Install with:  pip install -r requirements.txt
+# ──────────────────────────────────────────────
+
+# Core MCP framework (includes FastMCP)
+mcp>=1.6.0
+
+# Data validation — used by FastMCP for tool parameter schemas
+pydantic>=2.0.0
