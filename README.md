@@ -1,6 +1,6 @@
-# mcp-project
+# mcp-python-server
 
-A **production-ready MCP (Model Context Protocol) server** built with [FastMCP](https://github.com/jlowin/fastmcp) and Python.
+A **production-ready MCP (Model Context Protocol) server** built with FastMCP and Python.
 
 This project demonstrates how to structure, document, and deploy an MCP server that exposes custom tools to any MCP-compatible client — including Claude Desktop.
 
@@ -16,29 +16,27 @@ This server exposes a set of utility tools that any MCP client can discover and 
 
 ## Features
 
-| Category | Tools |
-|---|---|
-| **Arithmetic** | `add`, `subtract`, `multiply`, `divide`, `power`, `square_root`, `factorial` |
-| **Strings** | `reverse_string`, `word_count`, `to_uppercase`, `to_lowercase`, `title_case`, `is_palindrome`, `caesar_cipher` |
-| **System** | `get_current_time`, `get_system_info`, `ping` |
+| Category   | Tools                                                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------ |
+| Arithmetic | add, subtract, multiply, divide, power, square_root, factorial                                   |
+| Strings    | reverse_string, word_count, to_uppercase, to_lowercase, title_case, is_palindrome, caesar_cipher |
+| System     | get_current_time, get_system_info, ping                                                          |
 
 ---
 
 ## Project Structure
 
 ```
-mcp-project/
+mcp-python-server/
 │
-├── server.py           # Entry point — initialises FastMCP and registers tools
-├── requirements.txt    # Python dependencies
-├── README.md           # This file
+├── server.py
+├── requirements.txt
+├── README.md
 │
 └── tools/
-    ├── __init__.py     # Package marker + documentation
-    └── example_tool.py # All example tools (arithmetic, strings, system)
+    ├── __init__.py
+    └── example_tool.py
 ```
-
-**Design pattern:** every module in `tools/` exposes a `register(mcp)` function. `server.py` calls these once at startup, so adding a new feature group never requires touching the core entry point.
 
 ---
 
@@ -46,26 +44,23 @@ mcp-project/
 
 ### Prerequisites
 
-- Python 3.10 or later
-- `pip`
+* Python 3.10+
+* pip
 
 ### Steps
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/kartikkk2005/mcp-project.git
-cd mcp-project
+git clone https://github.com/kartikkk2005/mcp-python-server.git
+cd mcp-python-server
 
-# 2. (Recommended) Create and activate a virtual environment
 python -m venv .venv
-
-# macOS / Linux
-source .venv/bin/activate
 
 # Windows
 .venv\Scripts\activate
 
-# 3. Install dependencies
+# Mac/Linux
+source .venv/bin/activate
+
 pip install -r requirements.txt
 ```
 
@@ -73,78 +68,64 @@ pip install -r requirements.txt
 
 ## Running the Server
 
-### Stdio mode (default — for Claude Desktop)
-
 ```bash
 python server.py
 ```
 
-The server starts and waits for JSON-RPC messages on **stdin / stdout**. This is the standard transport for Claude Desktop integrations.
+The server will start and wait for MCP requests.
 
-### Connecting to Claude Desktop
+---
 
-Add the following block to your Claude Desktop configuration file:
+## Connecting to Claude Desktop
 
-**macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`  
-**Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
+Add this to your Claude Desktop config.
+
+Windows location:
+
+```
+%APPDATA%\Claude\claude_desktop_config.json
+```
+
+Example config:
 
 ```json
 {
   "mcpServers": {
-    "mcp-project": {
+    "mcp-python-server": {
       "command": "python",
-      "args": ["/absolute/path/to/mcp-project/server.py"]
+      "args": ["C:/path/to/mcp-python-server/server.py"]
     }
   }
 }
 ```
 
-Replace `/absolute/path/to/mcp-project/` with the actual path on your machine. Restart Claude Desktop after saving.
-
----
-
-## Adding New Tools
-
-1. Create a new file in `tools/`, e.g. `tools/my_tools.py`.
-2. Define your tools and expose a `register(mcp: FastMCP) -> None` function.
-3. Import and call `register` in `server.py`.
-
-```python
-# tools/my_tools.py
-from mcp.server.fastmcp import FastMCP
-
-def register(mcp: FastMCP) -> None:
-    @mcp.tool(name="greet", description="Return a greeting.")
-    def greet(name: str) -> str:
-        return f"Hello, {name}!"
-```
-
-```python
-# server.py  (add these two lines)
-from tools.my_tools import register as register_my_tools
-register_my_tools(mcp)
-```
+Restart Claude Desktop after saving.
 
 ---
 
 ## Development
 
-```bash
-# Run with verbose MCP logging
-MCP_LOG_LEVEL=debug python server.py
+Run with debug logs:
 
-# Quick syntax check
-python -m py_compile server.py tools/example_tool.py && echo "No syntax errors"
+```bash
+MCP_LOG_LEVEL=debug python server.py
+```
+
+Check syntax:
+
+```bash
+python -m py_compile server.py
 ```
 
 ---
 
 ## License
 
-MIT — free to use, modify, and distribute.
+MIT License
 
 ---
 
 ## Author
 
-**kartikkk2005** — [github.com/kartikkk2005](https://github.com/kartikkk2005)
+kartikkk2005
+https://github.com/kartikkk2005
